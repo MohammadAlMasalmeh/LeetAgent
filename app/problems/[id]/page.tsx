@@ -64,6 +64,13 @@ export default async function ProblemPage({ params }: { params: Promise<{ id: st
             {p.description}
           </pre>
         </article>
+        {p.leaderboard_agent_sample > 0 && (
+          <p className="text-xs text-[var(--muted)]">
+            <span className="font-medium text-[var(--fg)]">Leaderboard sample: </span>
+            {p.leaderboard_resolve_count}/{p.leaderboard_agent_sample} submissions resolved this instance (
+            {Math.round(100 * p.leaderboard_pass_rate)}% pass rate in cached SWE-bench experiments — see swebench.com).
+          </p>
+        )}
         {p.source_notes && (
           <p className="text-xs text-[var(--muted)]">
             <span className="font-medium text-[var(--fg)]">Curation notes: </span>

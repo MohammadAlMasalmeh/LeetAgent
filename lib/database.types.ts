@@ -47,6 +47,9 @@ export type Database = {
           difficulty: Database["public"]["Enums"]["problem_difficulty"]
           hints: string[]
           id: string
+          leaderboard_agent_sample: number
+          leaderboard_pass_rate: number
+          leaderboard_resolve_count: number
           repo_name: string
           source: string
           source_notes: string | null
@@ -64,6 +67,9 @@ export type Database = {
           difficulty: Database["public"]["Enums"]["problem_difficulty"]
           hints?: string[]
           id?: string
+          leaderboard_agent_sample?: number
+          leaderboard_pass_rate?: number
+          leaderboard_resolve_count?: number
           repo_name: string
           source?: string
           source_notes?: string | null
@@ -81,6 +87,9 @@ export type Database = {
           difficulty?: Database["public"]["Enums"]["problem_difficulty"]
           hints?: string[]
           id?: string
+          leaderboard_agent_sample?: number
+          leaderboard_pass_rate?: number
+          leaderboard_resolve_count?: number
           repo_name?: string
           source?: string
           source_notes?: string | null

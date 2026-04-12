@@ -6,12 +6,16 @@ const styles: Record<Difficulty, string> = {
   hard: 'bg-rose-500/15 text-rose-200 ring-1 ring-rose-500/30',
 }
 
-export function DifficultyBadge({ difficulty }: { difficulty: Difficulty }) {
+function normalizeDifficulty(value: unknown): Difficulty {
+  if (value === 'easy' || value === 'medium' || value === 'hard') return value
+  return 'medium'
+}
+
+export function DifficultyBadge({ difficulty }: { difficulty: Difficulty | string | null | undefined }) {
+  const d = normalizeDifficulty(difficulty)
   return (
-    <span
-      className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${styles[difficulty]}`}
-    >
-      {difficulty}
+    <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${styles[d]}`}>
+      {d}
     </span>
   )
 }

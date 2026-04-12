@@ -15,8 +15,23 @@ export type ProblemRow = {
   source: string
   source_notes: string | null
   verified: boolean
+  leaderboard_resolve_count: number
+  leaderboard_agent_sample: number
+  leaderboard_pass_rate: number
   created_at: string
 }
+
+/** Columns needed for `/problems` list (keep query narrow — full rows are too large for HF ingest). */
+export type ProblemListRow = Pick<
+  ProblemRow,
+  | 'id'
+  | 'title'
+  | 'difficulty'
+  | 'tags'
+  | 'leaderboard_resolve_count'
+  | 'leaderboard_agent_sample'
+  | 'leaderboard_pass_rate'
+>
 
 export type SessionRow = {
   id: string

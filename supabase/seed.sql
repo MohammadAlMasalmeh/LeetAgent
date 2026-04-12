@@ -2,7 +2,7 @@
 -- Idempotent upserts (safe for hosted Supabase / SQL editor re-runs).
 
 INSERT INTO public.problems (
-  title, difficulty, description, repo_name, base_commit, test_patch, test_patch_diff, hints, tags, source, source_notes, verified, swebench_instance_id
+  title, difficulty, description, repo_name, base_commit, test_patch, test_patch_diff, hints, tags, source, source_notes, verified, swebench_instance_id, leaderboard_resolve_count, leaderboard_agent_sample, leaderboard_pass_rate
 ) VALUES (
   'astropy / astropy 12907',
   'easy'::public.problem_difficulty,
@@ -92,7 +92,10 @@ This feels like a bug to me, but I might be missing something?
   'swebench',
   'Imported from princeton-nlp/SWE-bench_Verified. FAIL_TO_PASS uses pytest node ids. Not manually verified for AgentPrep.',
   false,
-  'astropy__astropy-12907'
+  'astropy__astropy-12907',
+  0,
+  0,
+  0
 )
 ON CONFLICT (swebench_instance_id) DO UPDATE SET
   title = EXCLUDED.title,
@@ -106,10 +109,13 @@ ON CONFLICT (swebench_instance_id) DO UPDATE SET
   tags = EXCLUDED.tags,
   source = EXCLUDED.source,
   source_notes = EXCLUDED.source_notes,
-  verified = EXCLUDED.verified;
+  verified = EXCLUDED.verified,
+  leaderboard_resolve_count = EXCLUDED.leaderboard_resolve_count,
+  leaderboard_agent_sample = EXCLUDED.leaderboard_agent_sample,
+  leaderboard_pass_rate = EXCLUDED.leaderboard_pass_rate;
 
 INSERT INTO public.problems (
-  title, difficulty, description, repo_name, base_commit, test_patch, test_patch_diff, hints, tags, source, source_notes, verified, swebench_instance_id
+  title, difficulty, description, repo_name, base_commit, test_patch, test_patch_diff, hints, tags, source, source_notes, verified, swebench_instance_id, leaderboard_resolve_count, leaderboard_agent_sample, leaderboard_pass_rate
 ) VALUES (
   'astropy / astropy 13033',
   'easy'::public.problem_difficulty,
@@ -238,7 +244,10 @@ E   {''2885294349760'': <_pytest.config.PytestPluginManager object at 0x0000029F
   'swebench',
   'Imported from princeton-nlp/SWE-bench_Verified. FAIL_TO_PASS uses pytest node ids. Not manually verified for AgentPrep.',
   false,
-  'astropy__astropy-13033'
+  'astropy__astropy-13033',
+  0,
+  0,
+  0
 )
 ON CONFLICT (swebench_instance_id) DO UPDATE SET
   title = EXCLUDED.title,
@@ -252,10 +261,13 @@ ON CONFLICT (swebench_instance_id) DO UPDATE SET
   tags = EXCLUDED.tags,
   source = EXCLUDED.source,
   source_notes = EXCLUDED.source_notes,
-  verified = EXCLUDED.verified;
+  verified = EXCLUDED.verified,
+  leaderboard_resolve_count = EXCLUDED.leaderboard_resolve_count,
+  leaderboard_agent_sample = EXCLUDED.leaderboard_agent_sample,
+  leaderboard_pass_rate = EXCLUDED.leaderboard_pass_rate;
 
 INSERT INTO public.problems (
-  title, difficulty, description, repo_name, base_commit, test_patch, test_patch_diff, hints, tags, source, source_notes, verified, swebench_instance_id
+  title, difficulty, description, repo_name, base_commit, test_patch, test_patch_diff, hints, tags, source, source_notes, verified, swebench_instance_id, leaderboard_resolve_count, leaderboard_agent_sample, leaderboard_pass_rate
 ) VALUES (
   'astropy / astropy 13236',
   'easy'::public.problem_difficulty,
@@ -411,7 +423,10 @@ I agree with just changing it -- part of the improvement brought by structured c
   'swebench',
   'Imported from princeton-nlp/SWE-bench_Verified. FAIL_TO_PASS uses pytest node ids. Not manually verified for AgentPrep.',
   false,
-  'astropy__astropy-13236'
+  'astropy__astropy-13236',
+  0,
+  0,
+  0
 )
 ON CONFLICT (swebench_instance_id) DO UPDATE SET
   title = EXCLUDED.title,
@@ -425,10 +440,13 @@ ON CONFLICT (swebench_instance_id) DO UPDATE SET
   tags = EXCLUDED.tags,
   source = EXCLUDED.source,
   source_notes = EXCLUDED.source_notes,
-  verified = EXCLUDED.verified;
+  verified = EXCLUDED.verified,
+  leaderboard_resolve_count = EXCLUDED.leaderboard_resolve_count,
+  leaderboard_agent_sample = EXCLUDED.leaderboard_agent_sample,
+  leaderboard_pass_rate = EXCLUDED.leaderboard_pass_rate;
 
 INSERT INTO public.problems (
-  title, difficulty, description, repo_name, base_commit, test_patch, test_patch_diff, hints, tags, source, source_notes, verified, swebench_instance_id
+  title, difficulty, description, repo_name, base_commit, test_patch, test_patch_diff, hints, tags, source, source_notes, verified, swebench_instance_id, leaderboard_resolve_count, leaderboard_agent_sample, leaderboard_pass_rate
 ) VALUES (
   'astropy / astropy 13398',
   'medium'::public.problem_difficulty,
@@ -742,7 +760,10 @@ The `obstime` really is irrelevant for the transform. Now, I know that Astropy t
   'swebench',
   'Imported from princeton-nlp/SWE-bench_Verified. FAIL_TO_PASS uses pytest node ids. Not manually verified for AgentPrep.',
   false,
-  'astropy__astropy-13398'
+  'astropy__astropy-13398',
+  0,
+  0,
+  0
 )
 ON CONFLICT (swebench_instance_id) DO UPDATE SET
   title = EXCLUDED.title,
@@ -756,10 +777,13 @@ ON CONFLICT (swebench_instance_id) DO UPDATE SET
   tags = EXCLUDED.tags,
   source = EXCLUDED.source,
   source_notes = EXCLUDED.source_notes,
-  verified = EXCLUDED.verified;
+  verified = EXCLUDED.verified,
+  leaderboard_resolve_count = EXCLUDED.leaderboard_resolve_count,
+  leaderboard_agent_sample = EXCLUDED.leaderboard_agent_sample,
+  leaderboard_pass_rate = EXCLUDED.leaderboard_pass_rate;
 
 INSERT INTO public.problems (
-  title, difficulty, description, repo_name, base_commit, test_patch, test_patch_diff, hints, tags, source, source_notes, verified, swebench_instance_id
+  title, difficulty, description, repo_name, base_commit, test_patch, test_patch_diff, hints, tags, source, source_notes, verified, swebench_instance_id, leaderboard_resolve_count, leaderboard_agent_sample, leaderboard_pass_rate
 ) VALUES (
   'astropy / astropy 13453',
   'easy'::public.problem_difficulty,
@@ -1124,7 +1148,10 @@ You can work around it for now by setting the format in the columns themselves, 
   'swebench',
   'Imported from princeton-nlp/SWE-bench_Verified. FAIL_TO_PASS uses pytest node ids. Not manually verified for AgentPrep.',
   false,
-  'astropy__astropy-13453'
+  'astropy__astropy-13453',
+  0,
+  0,
+  0
 )
 ON CONFLICT (swebench_instance_id) DO UPDATE SET
   title = EXCLUDED.title,
@@ -1138,10 +1165,13 @@ ON CONFLICT (swebench_instance_id) DO UPDATE SET
   tags = EXCLUDED.tags,
   source = EXCLUDED.source,
   source_notes = EXCLUDED.source_notes,
-  verified = EXCLUDED.verified;
+  verified = EXCLUDED.verified,
+  leaderboard_resolve_count = EXCLUDED.leaderboard_resolve_count,
+  leaderboard_agent_sample = EXCLUDED.leaderboard_agent_sample,
+  leaderboard_pass_rate = EXCLUDED.leaderboard_pass_rate;
 
 INSERT INTO public.problems (
-  title, difficulty, description, repo_name, base_commit, test_patch, test_patch_diff, hints, tags, source, source_notes, verified, swebench_instance_id
+  title, difficulty, description, repo_name, base_commit, test_patch, test_patch_diff, hints, tags, source, source_notes, verified, swebench_instance_id, leaderboard_resolve_count, leaderboard_agent_sample, leaderboard_pass_rate
 ) VALUES (
   'astropy / astropy 13579',
   'medium'::public.problem_difficulty,
@@ -1331,7 +1361,10 @@ the value of `1` here is incorrect, it needs to be the world coordinate correspo
   'swebench',
   'Imported from princeton-nlp/SWE-bench_Verified. FAIL_TO_PASS uses pytest node ids. Not manually verified for AgentPrep.',
   false,
-  'astropy__astropy-13579'
+  'astropy__astropy-13579',
+  0,
+  0,
+  0
 )
 ON CONFLICT (swebench_instance_id) DO UPDATE SET
   title = EXCLUDED.title,
@@ -1345,10 +1378,13 @@ ON CONFLICT (swebench_instance_id) DO UPDATE SET
   tags = EXCLUDED.tags,
   source = EXCLUDED.source,
   source_notes = EXCLUDED.source_notes,
-  verified = EXCLUDED.verified;
+  verified = EXCLUDED.verified,
+  leaderboard_resolve_count = EXCLUDED.leaderboard_resolve_count,
+  leaderboard_agent_sample = EXCLUDED.leaderboard_agent_sample,
+  leaderboard_pass_rate = EXCLUDED.leaderboard_pass_rate;
 
 INSERT INTO public.problems (
-  title, difficulty, description, repo_name, base_commit, test_patch, test_patch_diff, hints, tags, source, source_notes, verified, swebench_instance_id
+  title, difficulty, description, repo_name, base_commit, test_patch, test_patch_diff, hints, tags, source, source_notes, verified, swebench_instance_id, leaderboard_resolve_count, leaderboard_agent_sample, leaderboard_pass_rate
 ) VALUES (
   'astropy / astropy 13977',
   'easy'::public.problem_difficulty,
@@ -1608,7 +1644,10 @@ p.s. If you define an `__array__` method that allows your data to be coerced to 
   'swebench',
   'Imported from princeton-nlp/SWE-bench_Verified. FAIL_TO_PASS uses pytest node ids. Not manually verified for AgentPrep.',
   false,
-  'astropy__astropy-13977'
+  'astropy__astropy-13977',
+  0,
+  0,
+  0
 )
 ON CONFLICT (swebench_instance_id) DO UPDATE SET
   title = EXCLUDED.title,
@@ -1622,10 +1661,13 @@ ON CONFLICT (swebench_instance_id) DO UPDATE SET
   tags = EXCLUDED.tags,
   source = EXCLUDED.source,
   source_notes = EXCLUDED.source_notes,
-  verified = EXCLUDED.verified;
+  verified = EXCLUDED.verified,
+  leaderboard_resolve_count = EXCLUDED.leaderboard_resolve_count,
+  leaderboard_agent_sample = EXCLUDED.leaderboard_agent_sample,
+  leaderboard_pass_rate = EXCLUDED.leaderboard_pass_rate;
 
 INSERT INTO public.problems (
-  title, difficulty, description, repo_name, base_commit, test_patch, test_patch_diff, hints, tags, source, source_notes, verified, swebench_instance_id
+  title, difficulty, description, repo_name, base_commit, test_patch, test_patch_diff, hints, tags, source, source_notes, verified, swebench_instance_id, leaderboard_resolve_count, leaderboard_agent_sample, leaderboard_pass_rate
 ) VALUES (
   'astropy / astropy 14096',
   'easy'::public.problem_difficulty,
@@ -1695,7 +1737,10 @@ Milestone is removed as there hasn''t been any updates on this, and the issue ha
   'swebench',
   'Imported from princeton-nlp/SWE-bench_Verified. FAIL_TO_PASS uses pytest node ids. Not manually verified for AgentPrep.',
   false,
-  'astropy__astropy-14096'
+  'astropy__astropy-14096',
+  0,
+  0,
+  0
 )
 ON CONFLICT (swebench_instance_id) DO UPDATE SET
   title = EXCLUDED.title,
@@ -1709,10 +1754,13 @@ ON CONFLICT (swebench_instance_id) DO UPDATE SET
   tags = EXCLUDED.tags,
   source = EXCLUDED.source,
   source_notes = EXCLUDED.source_notes,
-  verified = EXCLUDED.verified;
+  verified = EXCLUDED.verified,
+  leaderboard_resolve_count = EXCLUDED.leaderboard_resolve_count,
+  leaderboard_agent_sample = EXCLUDED.leaderboard_agent_sample,
+  leaderboard_pass_rate = EXCLUDED.leaderboard_pass_rate;
 
 INSERT INTO public.problems (
-  title, difficulty, description, repo_name, base_commit, test_patch, test_patch_diff, hints, tags, source, source_notes, verified, swebench_instance_id
+  title, difficulty, description, repo_name, base_commit, test_patch, test_patch_diff, hints, tags, source, source_notes, verified, swebench_instance_id, leaderboard_resolve_count, leaderboard_agent_sample, leaderboard_pass_rate
 ) VALUES (
   'astropy / astropy 14182',
   'easy'::public.problem_difficulty,
@@ -1815,7 +1863,10 @@ RestructuredText output is a great way to fill autogenerated documentation with 
   'swebench',
   'Imported from princeton-nlp/SWE-bench_Verified. FAIL_TO_PASS uses pytest node ids. Not manually verified for AgentPrep.',
   false,
-  'astropy__astropy-14182'
+  'astropy__astropy-14182',
+  0,
+  0,
+  0
 )
 ON CONFLICT (swebench_instance_id) DO UPDATE SET
   title = EXCLUDED.title,
@@ -1829,10 +1880,13 @@ ON CONFLICT (swebench_instance_id) DO UPDATE SET
   tags = EXCLUDED.tags,
   source = EXCLUDED.source,
   source_notes = EXCLUDED.source_notes,
-  verified = EXCLUDED.verified;
+  verified = EXCLUDED.verified,
+  leaderboard_resolve_count = EXCLUDED.leaderboard_resolve_count,
+  leaderboard_agent_sample = EXCLUDED.leaderboard_agent_sample,
+  leaderboard_pass_rate = EXCLUDED.leaderboard_pass_rate;
 
 INSERT INTO public.problems (
-  title, difficulty, description, repo_name, base_commit, test_patch, test_patch_diff, hints, tags, source, source_notes, verified, swebench_instance_id
+  title, difficulty, description, repo_name, base_commit, test_patch, test_patch_diff, hints, tags, source, source_notes, verified, swebench_instance_id, leaderboard_resolve_count, leaderboard_agent_sample, leaderboard_pass_rate
 ) VALUES (
   'astropy / astropy 14309',
   'easy'::public.problem_difficulty,
@@ -1966,7 +2020,10 @@ import matplotlib; print("Matplotlib", matplotlib.__version__)
   'swebench',
   'Imported from princeton-nlp/SWE-bench_Verified. FAIL_TO_PASS uses pytest node ids. Not manually verified for AgentPrep.',
   false,
-  'astropy__astropy-14309'
+  'astropy__astropy-14309',
+  0,
+  0,
+  0
 )
 ON CONFLICT (swebench_instance_id) DO UPDATE SET
   title = EXCLUDED.title,
@@ -1980,5 +2037,8 @@ ON CONFLICT (swebench_instance_id) DO UPDATE SET
   tags = EXCLUDED.tags,
   source = EXCLUDED.source,
   source_notes = EXCLUDED.source_notes,
-  verified = EXCLUDED.verified;
+  verified = EXCLUDED.verified,
+  leaderboard_resolve_count = EXCLUDED.leaderboard_resolve_count,
+  leaderboard_agent_sample = EXCLUDED.leaderboard_agent_sample,
+  leaderboard_pass_rate = EXCLUDED.leaderboard_pass_rate;
 

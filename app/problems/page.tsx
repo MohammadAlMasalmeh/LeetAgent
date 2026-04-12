@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { tryCreateClient } from '@/lib/supabase/server'
 import { DifficultyBadge } from '@/components/difficulty-badge'
 import { CURATED_PROBLEMS } from '@/lib/curated'
-import type { Difficulty, ProblemRow, ProblemStats } from '@/lib/types'
+import type { Difficulty, ProblemListRow, ProblemStats } from '@/lib/types'
 
 type Search = { difficulty?: string; tag?: string }
 
@@ -108,7 +108,13 @@ export default async function ProblemsPage({
     data: { user },
   } = await supabase.auth.getUser()
 
-  let q = supabase.from('problems').select('*').order('created_at', { ascending: true })
+  // Avoid select('*'): HF rows have huge description/test_patch and can crash RSC payloads.
+  let q = supabase
+    .from('problems')
+    .select(
+      'id, title, difficulty, tags, leaderboard_resolve_count, leaderboard_agent_sample, leaderboard_pass_rate, created_at'
+    )
+    .order('created_at', { ascending: true })
   if (sp.difficulty && ['easy', 'medium', 'hard'].includes(sp.difficulty)) {
     q = q.eq('difficulty', sp.difficulty as Difficulty)
   }
@@ -143,8 +149,12 @@ export default async function ProblemsPage({
       <div>
         <h1 className="text-3xl font-semibold">Problems</h1>
         <p className="mt-2 max-w-2xl text-sm text-[var(--muted)]">
-          Hand-curated seeds from SWE-bench Verified (pytest node ids only). Expand the set carefully—see README
-          before going to production traffic.
+          Problems come from the SWE-bench Hugging Face dataset (test split). Difficulty uses a leaderboard proxy:
+          fewer resolving runs in our cached experiment sample ⇒ harder within each ingest batch (see{' '}
+          <a className="text-[var(--accent)] hover:underline" href="https://www.swebench.com/">
+            swebench.com
+          </a>
+          ).
         </p>
       </div>
 
@@ -186,16 +196,24 @@ export default async function ProblemsPage({
               <th className="px-4 py-3 font-medium">Title</th>
               <th className="px-4 py-3 font-medium">Difficulty</th>
               <th className="px-4 py-3 font-medium">Tags</th>
+              <th className="px-4 py-3 font-medium">Bench pass</th>
               <th className="px-4 py-3 font-medium">Solve rate</th>
               <th className="px-4 py-3 font-medium">You</th>
             </tr>
           </thead>
           <tbody>
-            {(problems as ProblemRow[] | null)?.map((p) => {
+            {(problems as ProblemListRow[] | null)?.map((p) => {
               const st = statsMap.get(p.id)
+              const attempts = Number(st?.attempt_count ?? 0)
+              const solves = Number(st?.solve_count ?? 0)
               const rate =
-                st && st.attempt_count > 0
-                  ? `${Math.round((100 * st.solve_count) / st.attempt_count)}%`
+                st && attempts > 0 ? `${Math.round((100 * solves) / attempts)}%` : '—'
+              const agentSample = Number(p.leaderboard_agent_sample ?? 0)
+              const resolveCount = Number(p.leaderboard_resolve_count ?? 0)
+              const passRate = Number(p.leaderboard_pass_rate ?? 0)
+              const bench =
+                agentSample > 0
+                  ? `${Math.round(100 * (Number.isFinite(passRate) ? passRate : 0))}% (${resolveCount}/${agentSample})`
                   : '—'
               const status = user ? (solved.has(p.id) ? 'Solved' : 'Unsolved') : '—'
               return (
@@ -209,6 +227,7 @@ export default async function ProblemsPage({
                     <DifficultyBadge difficulty={p.difficulty} />
                   </td>
                   <td className="px-4 py-3 text-[var(--muted)]">{(p.tags ?? []).join(', ')}</td>
+                  <td className="px-4 py-3 text-[var(--muted)]">{bench}</td>
                   <td className="px-4 py-3 text-[var(--muted)]">{rate}</td>
                   <td className="px-4 py-3 text-[var(--muted)]">{status}</td>
                 </tr>
@@ -216,10 +235,11 @@ export default async function ProblemsPage({
             })}
             {!(problems && problems.length) && (
               <tr>
-                <td colSpan={5} className="px-4 py-10 text-center text-[var(--muted)]">
+                <td colSpan={6} className="px-4 py-10 text-center text-[var(--muted)]">
                   No problems yet. Run{' '}
-                  <code className="rounded bg-black/40 px-1.5 py-0.5 text-xs">POST /api/problems/ingest</code> with
-                  your admin secret to load the curated set.
+                  <code className="rounded bg-black/40 px-1.5 py-0.5 text-xs">POST /api/problems/ingest</code> with your
+                  admin secret (default: HF SWE-bench test split; optional{' '}
+                  <code className="rounded bg-black/40 px-1.5 py-0.5 text-xs">{`{"mode":"curated"}`}</code>).
                 </td>
               </tr>
             )}

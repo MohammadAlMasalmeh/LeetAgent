@@ -11,7 +11,8 @@
     "db:generate-seed": "node scripts/generate-seed.mjs",
     "db:link": "supabase link",
     "db:push": "supabase db push --linked",
-    "db:types": "supabase gen types typescript --linked > lib/database.types.ts"
+    "db:types": "supabase gen types typescript --linked > lib/database.types.ts",
+    "data:leaderboard": "node scripts/build-instance-resolve-counts.mjs --max=200"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.103.0",

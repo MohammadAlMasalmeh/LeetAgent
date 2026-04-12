@@ -31,7 +31,7 @@ const lines = [
 for (const p of rows) {
   lines.push(`INSERT INTO public.problems (`)
   lines.push(
-    `  title, difficulty, description, repo_name, base_commit, test_patch, test_patch_diff, hints, tags, source, source_notes, verified, swebench_instance_id`
+    `  title, difficulty, description, repo_name, base_commit, test_patch, test_patch_diff, hints, tags, source, source_notes, verified, swebench_instance_id, leaderboard_resolve_count, leaderboard_agent_sample, leaderboard_pass_rate`
   )
   lines.push(`) VALUES (`)
   lines.push(`  ${sqlString(p.title)},`)
@@ -46,7 +46,10 @@ for (const p of rows) {
   lines.push(`  ${sqlString(p.source)},`)
   lines.push(`  ${sqlString(p.source_notes ?? '')},`)
   lines.push(`  ${p.verified ? 'true' : 'false'},`)
-  lines.push(`  ${sqlString(p.swebench_instance_id)}`)
+  lines.push(`  ${sqlString(p.swebench_instance_id)},`)
+  lines.push(`  0,`)
+  lines.push(`  0,`)
+  lines.push(`  0`)
   lines.push(`)`)
   lines.push(`ON CONFLICT (swebench_instance_id) DO UPDATE SET`)
   lines.push(`  title = EXCLUDED.title,`)
@@ -60,7 +63,10 @@ for (const p of rows) {
   lines.push(`  tags = EXCLUDED.tags,`)
   lines.push(`  source = EXCLUDED.source,`)
   lines.push(`  source_notes = EXCLUDED.source_notes,`)
-  lines.push(`  verified = EXCLUDED.verified;`)
+  lines.push(`  verified = EXCLUDED.verified,`)
+  lines.push(`  leaderboard_resolve_count = EXCLUDED.leaderboard_resolve_count,`)
+  lines.push(`  leaderboard_agent_sample = EXCLUDED.leaderboard_agent_sample,`)
+  lines.push(`  leaderboard_pass_rate = EXCLUDED.leaderboard_pass_rate;`)
   lines.push('')
 }
 
