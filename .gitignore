@@ -1,0 +1,12 @@
+node_modules
+.next
+out
+.env
+.env.local
+.env.*.local
+supabase/.env
+supabase/.branches
+supabase/.temp
+npm-debug.log*
+.DS_Store
+*.tsbuildinfo

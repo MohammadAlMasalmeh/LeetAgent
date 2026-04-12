@@ -1,0 +1,80 @@
+# AgentPrep
+
+LeetCode-style prep for **agentic coding interviews**: broken repo in a timed cloud sandbox, you bring your own AI agent over SSH, and **pytest** is the grader.
+
+## Stack
+
+- Next.js (App Router) + TypeScript + Tailwind v4
+- **Supabase Cloud** (Postgres + Auth + RLS) — no Docker required
+- E2B sandboxes (`e2b` JS SDK)
+
+## Supabase (hosted) — one-time setup
+
+1. **Create a project** at [supabase.com/dashboard](https://supabase.com/dashboard) (or use `supabase projects list` / `supabase projects create` after CLI login).
+
+2. **Log in and link the CLI** (from this repo root):
+
+   ```bash
+   supabase login
+   npm run db:link
+   ```
+
+   When prompted, paste your **project ref** (Settings → General → Reference ID).
+
+   Non-interactive CI: set `SUPABASE_ACCESS_TOKEN` and run  
+   `supabase link --project-ref <ref>`.
+
+3. **Apply the database schema** (runs `supabase/migrations/*` on the linked project):
+
+   ```bash
+   npm run db:push
+   ```
+
+4. **Load the 10 curated problems** — pick one:
+
+   - **SQL Editor** (Dashboard → SQL): paste the contents of `supabase/seed.sql` and run once (idempotent upserts; safe to re-run).
+   - **Or** after the Next app is configured, call `POST /api/problems/ingest` with `x-admin-secret` (uses the service role).
+
+5. **GitHub OAuth** (Dashboard → Authentication → Providers → GitHub):
+
+   - Add your GitHub OAuth App’s client ID and secret.
+   - **Redirect URL** in GitHub’s app settings must include Supabase’s callback, e.g.  
+     `https://<project-ref>.supabase.co/auth/v1/callback` (see Auth URL on the provider page).
+   - Under **URL configuration**, set **Site URL** to your deployed app (e.g. `https://your-app.vercel.app`) and add **Redirect URLs** for  
+     `http://localhost:3000/**`, `http://127.0.0.1:3000/**`, and your production `/auth/callback` as needed.
+
+6. **Next.js env** — Project Settings → API: copy **Project URL**, **anon public**, and **service_role** into `.env.local` (see `.env.example`).
+
+### NPM scripts
+
+| Script | Purpose |
+| --- | --- |
+| `npm run db:link` | Link this folder to your Supabase project (`supabase link`) |
+| `npm run db:push` | Push migrations to the **linked** cloud database |
+| `npm run db:generate-seed` | Regenerate `supabase/seed.sql` from `data/curated-problems.json` |
+| `npm run db:types` | Generate `lib/database.types.ts` from the linked DB (optional) |
+
+## App commands
+
+- `npm run dev` — local dev
+- `npm run build` / `npm run start` — production
+
+## E2B & grading
+
+- Set `E2B_API_KEY` and optional `E2B_SANDBOX_TEMPLATE` in `.env.local`.
+- Default `base` runs sandboxes; for SSH from Cursor/Claude, build an `ssh-ready` template per [E2B SSH access](https://e2b.dev/docs/sandbox/ssh-access).
+
+**Grading:** submit applies `test_patch_diff` with `git apply`, then `python -m pytest <test_patch> …`. The diff is not applied during the session.
+
+## API
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| POST | `/api/sessions/start` | Start sandbox session |
+| POST | `/api/sessions/submit` | Grade and tear down sandbox |
+| GET | `/api/sessions/[id]/status` | Session status |
+| POST | `/api/problems/ingest` | Upsert curated problems (admin secret) |
+
+## Optional: `supabase/config.toml`
+
+That file is mainly for the Supabase CLI (migrations path, optional local tools). **Hosted Auth is configured in the Supabase Dashboard**, not by committing secrets into `config.toml`.
