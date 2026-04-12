@@ -1,4 +1,4 @@
-# AgentPrep
+# LeetAgent (AgentPrep)
 
 LeetCode-style prep for **agentic coding interviews**: broken repo in a timed cloud sandbox, you bring your own AI agent over SSH, and **pytest** is the grader.
 
