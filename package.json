@@ -4,7 +4,7 @@
   "private": true,
   "description": "AgentPrep — practice agentic coding interviews",
   "scripts": {
-    "dev": "next dev --turbopack",
+    "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
@@ -12,11 +12,13 @@
     "db:link": "supabase link",
     "db:push": "supabase db push --linked",
     "db:types": "supabase gen types typescript --linked > lib/database.types.ts",
-    "data:leaderboard": "node scripts/build-instance-resolve-counts.mjs --max=200"
+    "data:leaderboard": "node scripts/build-instance-resolve-counts.mjs --max=200",
+    "e2b:template": "node scripts/build-agentprep-sandbox.mjs"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.103.0",
+    "@anthropic-ai/sdk": "^0.88.0",
     "@supabase/ssr": "^0.10.2",
+    "@supabase/supabase-js": "^2.103.0",
     "e2b": "^2.19.0",
     "next": "^15.5.15",
     "react": "^19.2.5",

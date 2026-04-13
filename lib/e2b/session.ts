@@ -1,9 +1,9 @@
 import { Sandbox, CommandExitError } from 'e2b'
-import { SESSION_MS } from '@/lib/constants'
+import { SANDBOX_REPO_DIR, SESSION_MS } from '@/lib/constants'
 import { buildSshCommand } from '@/lib/e2b/ssh'
 import type { ProblemRow } from '@/lib/types'
 
-const REPO_DIR = '/repo'
+const REPO_DIR = SANDBOX_REPO_DIR
 
 function e2bOpts() {
   const apiKey = process.env.E2B_API_KEY
@@ -53,8 +53,13 @@ export async function provisionProblemSandbox(problem: ProblemRow): Promise<Prov
     const cloneUrl = `https://github.com/${problem.repo_name}.git`
     await runOrThrow(sbx, `git clone ${cloneUrl} ${REPO_DIR}`, undefined, 600_000)
     await runOrThrow(sbx, `git checkout ${problem.base_commit}`, REPO_DIR, 120_000)
-    await runOrThrow(sbx, 'pip install -U pip setuptools wheel', REPO_DIR, 300_000)
-    await runOrThrow(sbx, 'pip install -e ".[test]" || pip install -e .', REPO_DIR, 600_000)
+    await runOrThrow(sbx, 'python3 -m pip install -U pip setuptools wheel', REPO_DIR, 300_000)
+    await runOrThrow(
+      sbx,
+      'python3 -m pip install -e ".[test]" || python3 -m pip install -e ".[tests]" || python3 -m pip install -e .',
+      REPO_DIR,
+      600_000
+    )
   } catch (e) {
     await Sandbox.kill(sandboxId, e2bOpts()).catch(() => {})
     throw e
@@ -105,7 +110,7 @@ export async function gradeInSandbox(
 
   const targets = problem.test_patch.trim()
   const pytestCmd =
-    `python -m pytest ${targets} --tb=short -q --disable-warnings --maxfail=50`
+    `python3 -m pytest ${targets} --tb=short -q --disable-warnings --maxfail=50`
   return runAllowFail(sbx, pytestCmd, REPO_DIR, 600_000)
 }
 

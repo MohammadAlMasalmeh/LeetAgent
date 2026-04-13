@@ -9,10 +9,18 @@ import {
   type HfSweBenchRow,
 } from '@/lib/swebench-hf'
 import { assignDifficultyByBatchRanks, loadLeaderboardStats, passRateForInstance } from '@/lib/swebench-leaderboard'
+import { generateFunTitles, type TitleInput } from '@/lib/title-generator'
 
 const UPSERT_CHUNK = 100
 /** HF `test` split size (SWE-bench Full test). */
 const HF_TEST_SPLIT_SIZE = 2294
+
+/**
+ * Inline title generation threshold: if the batch is small enough, generate fun titles
+ * during ingest. Larger ingests should call POST /api/problems/retitle separately.
+ */
+const INLINE_TITLE_THRESHOLD = 200
+const TITLE_BATCH = 20
 
 type IngestBody = {
   mode?: 'hf' | 'curated'
@@ -20,12 +28,25 @@ type IngestBody = {
   limit?: number
   /** Row offset in HF test split. */
   offset?: number
+  /**
+   * Generate fun AI titles inline. Defaults to true when limit ≤ 200.
+   * For large ingests leave this false and call POST /api/problems/retitle afterward.
+   */
+  generateTitles?: boolean
 }
 
 export async function POST(request: Request) {
-  const secret = process.env.ADMIN_INGEST_SECRET
-  if (!secret || request.headers.get('x-admin-secret') !== secret) {
-    return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+  const secret = process.env.ADMIN_INGEST_SECRET?.trim()
+  const provided = request.headers.get('x-admin-secret')
+  if (secret) {
+    if (provided !== secret) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+    }
+  } else if (process.env.NODE_ENV !== 'development') {
+    return NextResponse.json(
+      { error: 'Set ADMIN_INGEST_SECRET in production before calling ingest.' },
+      { status: 403 }
+    )
   }
 
   let body: IngestBody = {}
@@ -121,11 +142,32 @@ export async function POST(request: Request) {
   }
 
   const tiers = assignDifficultyByBatchRanks(candidates.map((c) => c.passRate))
+
+  // Generate fun titles inline when the batch is small enough
+  const wantInlineTitles =
+    body.generateTitles !== undefined
+      ? body.generateTitles
+      : candidates.length <= INLINE_TITLE_THRESHOLD
+  const funTitles: string[] = []
+  if (wantInlineTitles && process.env.ANTHROPIC_API_KEY) {
+    for (let i = 0; i < candidates.length; i += TITLE_BATCH) {
+      const slice = candidates.slice(i, i + TITLE_BATCH)
+      const inputs: TitleInput[] = slice.map((c) => ({
+        instanceId: c.row.instance_id,
+        repo: c.row.repo,
+        problemStatement: c.row.problem_statement ?? '',
+      }))
+      const batch = await generateFunTitles(inputs)
+      funTitles.push(...batch)
+    }
+  }
+
   const rows = candidates.map((c, i) => {
     const { row, resolveCount, agentSample } = c
     const prStored = agentSample > 0 ? resolveCount / agentSample : 0
+    const title = funTitles[i] ?? row.instance_id
     return {
-      title: row.instance_id,
+      title,
       difficulty: tiers[i]!,
       description: row.problem_statement?.trim() ?? '',
       repo_name: row.repo,
@@ -166,5 +208,10 @@ export async function POST(request: Request) {
     skippedNoTests,
     leaderboardAgentSample: agentSampleNote,
     leaderboardStatsLoaded: Boolean(stats),
+    titlesGenerated: funTitles.length,
+    titlesNote:
+      funTitles.length < rows.length
+        ? 'Run POST /api/problems/retitle to generate fun titles for remaining problems.'
+        : 'All titles generated.',
   })
 }

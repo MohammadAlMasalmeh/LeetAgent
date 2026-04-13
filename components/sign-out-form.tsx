@@ -8,7 +8,7 @@ export function SignOutForm() {
   return (
     <button
       type="button"
-      className="text-sm text-[var(--muted)] hover:text-[var(--fg)]"
+      className="text-[13px] text-[var(--lc-text-muted)] underline-offset-2 transition-colors hover:text-[var(--lc-text)] hover:underline"
       onClick={async () => {
         const supabase = createClient()
         await supabase.auth.signOut()

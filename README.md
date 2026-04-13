@@ -61,10 +61,11 @@ LeetCode-style prep for **agentic coding interviews**: broken repo in a timed cl
 
 ## E2B & grading
 
-- Set `E2B_API_KEY` and optional `E2B_SANDBOX_TEMPLATE` in `.env.local`.
-- Default `base` runs sandboxes; for SSH from Cursor/Claude, build an `ssh-ready` template per [E2B SSH access](https://e2b.dev/docs/sandbox/ssh-access).
+- Set `E2B_API_KEY` in `.env.local`.
+- **`base`** (default): clone + grading work; **SSH over websocat returns 502** (no listener on port 8081).
+- **SSH + editable installs + pytest:** from the repo root run `npm run e2b:template` once (builds the `agentprep-sandbox` image: OpenSSH, websocat, Python 3, pip, compilers, common `-dev` libs). Then set `E2B_SANDBOX_TEMPLATE=agentprep-sandbox`, restart `npm run dev`, and start a **new** session. See also [E2B SSH access](https://e2b.dev/docs/sandbox/ssh-access).
 
-**Grading:** submit applies `test_patch_diff` with `git apply`, then `python -m pytest <test_patch> …`. The diff is not applied during the session.
+**Grading:** submit applies `test_patch_diff` with `git apply`, then `python3 -m pytest <test_patch> …`. The diff is not applied during the session.
 
 ## API
 

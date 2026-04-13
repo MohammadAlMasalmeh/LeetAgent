@@ -6,6 +6,22 @@ import type { Difficulty, ProblemListRow, ProblemStats } from '@/lib/types'
 
 type Search = { difficulty?: string; tag?: string }
 
+function TagList({ tags }: { tags: string[] }) {
+  if (!tags.length) return <span className="text-[var(--lc-text-muted)]">—</span>
+  return (
+    <span className="flex flex-wrap gap-1.5">
+      {tags.map((t) => (
+        <span
+          key={t}
+          className="inline-block rounded border border-[var(--lc-border-subtle)] bg-[var(--lc-code-bg)] px-2 py-0.5 text-[11px] font-medium text-[var(--lc-text-secondary)]"
+        >
+          {t}
+        </span>
+      ))}
+    </span>
+  )
+}
+
 export default async function ProblemsPage({
   searchParams,
 }: {
@@ -30,25 +46,30 @@ export default async function ProblemsPage({
     const allTags = [...tagSet].sort()
 
     return (
-      <div className="space-y-8">
-        <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-100">
-          <strong className="font-medium">Preview mode:</strong> add{' '}
-          <code className="rounded bg-black/30 px-1.5 py-0.5 text-xs">NEXT_PUBLIC_SUPABASE_URL</code> and{' '}
-          <code className="rounded bg-black/30 px-1.5 py-0.5 text-xs">NEXT_PUBLIC_SUPABASE_ANON_KEY</code> to{' '}
-          <code className="rounded bg-black/30 px-1.5 py-0.5 text-xs">.env.local</code> to load live problems, auth,
+      <div className="space-y-6">
+        <div className="border border-[var(--lc-border)] bg-[var(--lc-surface)] px-4 py-3 text-[13px] text-[var(--lc-text-secondary)]">
+          <span className="font-medium text-[var(--lc-text)]">Preview mode.</span> Add{' '}
+          <code className="rounded bg-[var(--lc-code-bg)] px-1.5 py-0.5 text-[11px] text-[var(--lc-brand)]">
+            NEXT_PUBLIC_SUPABASE_URL
+          </code>{' '}
+          and{' '}
+          <code className="rounded bg-[var(--lc-code-bg)] px-1.5 py-0.5 text-[11px] text-[var(--lc-brand)]">
+            NEXT_PUBLIC_SUPABASE_ANON_KEY
+          </code>{' '}
+          to <code className="text-[11px] text-[var(--lc-text)]">.env.local</code> to load live problems, auth,
           and sessions. The table below is read from the bundled curated JSON only.
         </div>
         <div>
-          <h1 className="text-3xl font-semibold">Problems</h1>
-          <p className="mt-2 max-w-2xl text-sm text-[var(--muted)]">
+          <h1 className="text-[26px] font-semibold tracking-tight text-[var(--lc-text)]">Problems</h1>
+          <p className="mt-2 max-w-2xl text-[13px] leading-relaxed text-[var(--lc-text-muted)]">
             Hand-curated seeds from SWE-bench Verified (pytest node ids only).
           </p>
         </div>
-        <form className="flex flex-wrap gap-3 text-sm" method="get">
+        <form className="flex flex-wrap items-center gap-2 text-[13px]" method="get">
           <select
             name="difficulty"
             defaultValue={sp.difficulty ?? ''}
-            className="rounded-md border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-[var(--fg)]"
+            className="h-9 rounded border border-[var(--lc-border)] bg-[var(--lc-surface)] px-3 text-[13px] text-[var(--lc-text)]"
           >
             <option value="">All difficulties</option>
             <option value="easy">Easy</option>
@@ -58,7 +79,7 @@ export default async function ProblemsPage({
           <select
             name="tag"
             defaultValue={sp.tag ?? ''}
-            className="rounded-md border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-[var(--fg)]"
+            className="h-9 rounded border border-[var(--lc-border)] bg-[var(--lc-surface)] px-3 text-[13px] text-[var(--lc-text)]"
           >
             <option value="">All tags</option>
             {allTags.map((t) => (
@@ -67,34 +88,33 @@ export default async function ProblemsPage({
               </option>
             ))}
           </select>
-          <button
-            type="submit"
-            className="rounded-md border border-[var(--border)] px-4 py-2 font-medium hover:bg-white/5"
-          >
-            Apply
+          <button type="submit" className="lc-btn-secondary !h-9 !px-4 !py-0 !text-[13px]">
+            Filter
           </button>
         </form>
-        <div className="overflow-hidden rounded-xl border border-[var(--border)]">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-[var(--card)] text-[var(--muted)]">
+        <div className="lc-table-wrap">
+          <table className="lc-table">
+            <thead>
               <tr>
-                <th className="px-4 py-3 font-medium">Title</th>
-                <th className="px-4 py-3 font-medium">Difficulty</th>
-                <th className="px-4 py-3 font-medium">Tags</th>
-                <th className="px-4 py-3 font-medium">Solve rate</th>
-                <th className="px-4 py-3 font-medium">You</th>
+                <th>Title</th>
+                <th>Difficulty</th>
+                <th>Tags</th>
+                <th>Solve rate</th>
+                <th>Status</th>
               </tr>
             </thead>
             <tbody>
               {preview.map((p) => (
-                <tr key={p.swebench_instance_id} className="border-t border-[var(--border)]">
-                  <td className="px-4 py-3 font-medium text-[var(--muted)]">{p.title}</td>
-                  <td className="px-4 py-3">
+                <tr key={p.swebench_instance_id}>
+                  <td className="font-medium text-[var(--lc-text)]">{p.title}</td>
+                  <td>
                     <DifficultyBadge difficulty={p.difficulty} />
                   </td>
-                  <td className="px-4 py-3 text-[var(--muted)]">{(p.tags ?? []).join(', ')}</td>
-                  <td className="px-4 py-3 text-[var(--muted)]">—</td>
-                  <td className="px-4 py-3 text-[var(--muted)]">—</td>
+                  <td>
+                    <TagList tags={p.tags ?? []} />
+                  </td>
+                  <td className="text-[var(--lc-text-muted)]">—</td>
+                  <td className="text-[var(--lc-text-muted)]">—</td>
                 </tr>
               ))}
             </tbody>
@@ -108,7 +128,6 @@ export default async function ProblemsPage({
     data: { user },
   } = await supabase.auth.getUser()
 
-  // Avoid select('*'): HF rows have huge description/test_patch and can crash RSC payloads.
   let q = supabase
     .from('problems')
     .select(
@@ -145,24 +164,29 @@ export default async function ProblemsPage({
   const allTags = [...tagSet].sort()
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-semibold">Problems</h1>
-        <p className="mt-2 max-w-2xl text-sm text-[var(--muted)]">
+        <h1 className="text-[26px] font-semibold tracking-tight text-[var(--lc-text)]">Problems</h1>
+        <p className="mt-2 max-w-2xl text-[13px] leading-relaxed text-[var(--lc-text-muted)]">
           Problems come from the SWE-bench Hugging Face dataset (test split). Difficulty uses a leaderboard proxy:
           fewer resolving runs in our cached experiment sample ⇒ harder within each ingest batch (see{' '}
-          <a className="text-[var(--accent)] hover:underline" href="https://www.swebench.com/">
+          <a
+            className="text-[var(--lc-brand)] no-underline hover:underline"
+            href="https://www.swebench.com/"
+            target="_blank"
+            rel="noreferrer"
+          >
             swebench.com
           </a>
           ).
         </p>
       </div>
 
-      <form className="flex flex-wrap gap-3 text-sm" method="get">
+      <form className="flex flex-wrap items-center gap-2 text-[13px]" method="get">
         <select
           name="difficulty"
           defaultValue={sp.difficulty ?? ''}
-          className="rounded-md border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-[var(--fg)]"
+          className="h-9 rounded border border-[var(--lc-border)] bg-[var(--lc-surface)] px-3 text-[13px] text-[var(--lc-text)]"
         >
           <option value="">All difficulties</option>
           <option value="easy">Easy</option>
@@ -172,7 +196,7 @@ export default async function ProblemsPage({
         <select
           name="tag"
           defaultValue={sp.tag ?? ''}
-          className="rounded-md border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-[var(--fg)]"
+          className="h-9 rounded border border-[var(--lc-border)] bg-[var(--lc-surface)] px-3 text-[13px] text-[var(--lc-text)]"
         >
           <option value="">All tags</option>
           {allTags.map((t) => (
@@ -181,24 +205,21 @@ export default async function ProblemsPage({
             </option>
           ))}
         </select>
-        <button
-          type="submit"
-          className="rounded-md border border-[var(--border)] px-4 py-2 font-medium hover:bg-white/5"
-        >
-          Apply
+        <button type="submit" className="lc-btn-secondary !h-9 !px-4 !py-0 !text-[13px]">
+          Filter
         </button>
       </form>
 
-      <div className="overflow-hidden rounded-xl border border-[var(--border)]">
-        <table className="w-full text-left text-sm">
-          <thead className="bg-[var(--card)] text-[var(--muted)]">
+      <div className="lc-table-wrap">
+        <table className="lc-table">
+          <thead>
             <tr>
-              <th className="px-4 py-3 font-medium">Title</th>
-              <th className="px-4 py-3 font-medium">Difficulty</th>
-              <th className="px-4 py-3 font-medium">Tags</th>
-              <th className="px-4 py-3 font-medium">Bench pass</th>
-              <th className="px-4 py-3 font-medium">Solve rate</th>
-              <th className="px-4 py-3 font-medium">You</th>
+              <th>Title</th>
+              <th>Difficulty</th>
+              <th>Tags</th>
+              <th>Bench pass</th>
+              <th>Solve rate</th>
+              <th>Status</th>
             </tr>
           </thead>
           <tbody>
@@ -215,31 +236,65 @@ export default async function ProblemsPage({
                 agentSample > 0
                   ? `${Math.round(100 * (Number.isFinite(passRate) ? passRate : 0))}% (${resolveCount}/${agentSample})`
                   : '—'
-              const status = user ? (solved.has(p.id) ? 'Solved' : 'Unsolved') : '—'
+              const isSolved = user && solved.has(p.id)
+              const statusLabel = user ? (isSolved ? 'Solved' : 'Todo') : '—'
               return (
-                <tr key={p.id} className="border-t border-[var(--border)]">
-                  <td className="px-4 py-3">
-                    <Link href={`/problems/${p.id}`} className="font-medium text-[var(--accent)] hover:underline">
+                <tr key={p.id}>
+                  <td>
+                    <Link href={`/problems/${p.id}`} className="lc-prose-link">
                       {p.title}
                     </Link>
                   </td>
-                  <td className="px-4 py-3">
+                  <td>
                     <DifficultyBadge difficulty={p.difficulty} />
                   </td>
-                  <td className="px-4 py-3 text-[var(--muted)]">{(p.tags ?? []).join(', ')}</td>
-                  <td className="px-4 py-3 text-[var(--muted)]">{bench}</td>
-                  <td className="px-4 py-3 text-[var(--muted)]">{rate}</td>
-                  <td className="px-4 py-3 text-[var(--muted)]">{status}</td>
+                  <td>
+                    <TagList tags={(p.tags as string[] | null) ?? []} />
+                  </td>
+                  <td className="font-mono text-[12px] text-[var(--lc-text-muted)]">{bench}</td>
+                  <td className="font-mono text-[12px] text-[var(--lc-text-muted)]">{rate}</td>
+                  <td>
+                    {user ? (
+                      <span
+                        className={
+                          isSolved ? 'text-[var(--lc-success)]' : 'text-[var(--lc-text-muted)]'
+                        }
+                      >
+                        {statusLabel}
+                      </span>
+                    ) : (
+                      <span className="text-[var(--lc-text-muted)]">—</span>
+                    )}
+                  </td>
                 </tr>
               )
             })}
             {!(problems && problems.length) && (
               <tr>
-                <td colSpan={6} className="px-4 py-10 text-center text-[var(--muted)]">
-                  No problems yet. Run{' '}
-                  <code className="rounded bg-black/40 px-1.5 py-0.5 text-xs">POST /api/problems/ingest</code> with your
-                  admin secret (default: HF SWE-bench test split; optional{' '}
-                  <code className="rounded bg-black/40 px-1.5 py-0.5 text-xs">{`{"mode":"curated"}`}</code>).
+                <td colSpan={6} className="!py-10 text-center text-[13px] text-[var(--lc-text-muted)]">
+                  <p className="mx-auto max-w-lg leading-relaxed">
+                    The database has no rows in <code className="text-[var(--lc-text)]">problems</code> yet. Load them
+                    by sending a one-shot request to{' '}
+                    <code className="rounded bg-[var(--lc-code-bg)] px-1.5 py-0.5 text-[11px] text-[var(--lc-brand)]">
+                      POST /api/problems/ingest
+                    </code>{' '}
+                    (pulls the Hugging Face SWE-bench test split by default; add{' '}
+                    <code className="rounded bg-[var(--lc-code-bg)] px-1.5 py-0.5 text-[11px]">
+                      {`{"mode":"curated"}`}
+                    </code>{' '}
+                    for the small bundled set). With <code className="text-[var(--lc-text)]">next dev</code>, you can
+                    leave <code className="text-[var(--lc-text)]">ADMIN_INGEST_SECRET</code> unset; in production set it
+                    and send header <code className="text-[var(--lc-text)]">x-admin-secret</code>.
+                  </p>
+                  <pre className="lc-code-block mx-auto mt-4 max-w-xl overflow-x-auto p-4 text-left">
+                    {[
+                      'curl -X POST http://localhost:3000/api/problems/ingest \\',
+                      '  -H "Content-Type: application/json" \\',
+                      `  -d '${JSON.stringify({ limit: 50 })}'`,
+                      '',
+                      '# Omit "limit" to load the full HF test split (~2294). Adjust host/port if needed.',
+                    ].join('\n')}
+                  </pre>
                 </td>
               </tr>
             )}

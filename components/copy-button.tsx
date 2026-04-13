@@ -7,7 +7,7 @@ export function CopyButton({ text, label = 'Copy' }: { text: string; label?: str
   return (
     <button
       type="button"
-      className="rounded-md bg-[var(--accent)] px-3 py-1.5 text-xs font-medium text-white hover:opacity-90"
+      className="lc-btn-secondary !px-3 !py-1.5 !text-[12px] !font-medium"
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(text)
