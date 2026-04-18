@@ -9,7 +9,7 @@ export default function HomePage() {
         <div className="relative mx-auto max-w-3xl text-center">
           <div className="mx-auto mb-6 inline-flex items-center gap-2 rounded-full border border-[var(--lc-border-subtle)] bg-[var(--lc-surface)]/80 px-3 py-1 text-[11px] font-medium text-[var(--lc-text-secondary)] backdrop-blur">
             <span className="h-1.5 w-1.5 rounded-full bg-[var(--lc-easy)]" />
-            Open source · BYO agent · Deterministic grading
+            Open source · In-browser IDE · Deterministic grading
           </div>
           <h1 className="text-balance text-[34px] font-semibold leading-[1.1] tracking-tight text-[var(--lc-text)] sm:text-[48px]">
             Practice directing an AI agent through a{' '}
@@ -18,9 +18,9 @@ export default function HomePage() {
             </span>
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-[15px] leading-relaxed text-[var(--lc-text-secondary)] sm:text-[16px]">
-            LeetAgent drops you into an isolated repo on a timer. You bring your own agent—Claude Code,
-            Cursor over SSH, or anything else. We provide the sandbox and a deterministic pytest grader.
-            No hosted LLMs. No black-box judging.
+            LeetAgent drops you into an isolated repo on a timer with a built-in IDE and coding agent—code on
+            the left, chat with your agent on the right. The sandbox, the tooling, and a deterministic pytest
+            grader all run server-side. No SSH, no setup.
           </p>
           <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
             <Link href="/problems" className="lc-btn-primary no-underline">
@@ -69,8 +69,8 @@ export default function HomePage() {
             },
             {
               step: '02',
-              title: 'Bring your own agent',
-              body: 'SSH into an E2B sandbox from your tool of choice. Your API keys, your workflow. No synthetic chat UI layered on top.',
+              title: 'In-browser IDE',
+              body: 'Monaco editor, file tree, and terminal on the left; a Claude-powered agent chat on the right. Cursor-style layout, no local setup.',
             },
             {
               step: '03',
@@ -99,7 +99,7 @@ export default function HomePage() {
               Ready to ship a patch against a real issue?
             </h2>
             <p className="mt-2 text-[13px] leading-relaxed text-[var(--lc-text-muted)]">
-              Pick a problem, start a session, and drive your agent from SSH. Submit when your tests pass.
+              Pick a problem, open the IDE, and iterate with your agent. Submit when your tests pass.
             </p>
           </div>
           <Link href="/problems" className="lc-btn-primary no-underline shrink-0">

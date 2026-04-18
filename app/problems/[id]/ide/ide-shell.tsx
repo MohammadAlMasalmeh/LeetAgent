@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { DifficultyBadge } from '@/components/difficulty-badge'
-import { SANDBOX_REPO_DIR, SESSION_MINUTES } from '@/lib/constants'
+import { SANDBOX_PYTHON, SANDBOX_REPO_DIR, SESSION_MINUTES } from '@/lib/constants'
 import type { ProblemRow, SessionRow } from '@/lib/types'
 import { IdeLayout } from './ide-layout'
 import { FileTree } from './file-tree'
@@ -226,8 +226,8 @@ export function IdeShell({ problem, initialSession }: Props) {
   const runTests = useCallback(() => {
     const target = (problem.test_patch ?? '').trim()
     const cmd = target
-      ? `python3 -m pytest ${target} --tb=short -q`
-      : `python3 -m pytest --tb=short -q`
+      ? `${SANDBOX_PYTHON} -m pytest ${target} --tb=short -q`
+      : `${SANDBOX_PYTHON} -m pytest --tb=short -q`
     void runCommand(cmd)
   }, [problem.test_patch, runCommand])
 

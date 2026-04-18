@@ -82,15 +82,16 @@ async function prebuildOne(problem) {
     await runOrThrow(sbx, `git clone ${cloneUrl} ${REPO_DIR}`, undefined, 600_000)
     await runOrThrow(sbx, `git checkout ${problem.base_commit}`, REPO_DIR, 120_000)
     console.log(`[${problem.id}] installing deps…`)
+    const UV = '/home/user/.local/bin/uv'
+    const VENV = '/home/user/venv'
+    const PIP = `${UV} pip install --python ${VENV}/bin/python`
+    await runOrThrow(sbx, 'curl -LsSf https://astral.sh/uv/install.sh | sh', undefined, 120_000)
+    await runOrThrow(sbx, `${UV} python install 3.10`, undefined, 300_000)
+    await runOrThrow(sbx, `${UV} venv ${VENV} --python 3.10`, REPO_DIR, 60_000)
+    await runOrThrow(sbx, `${PIP} "setuptools<60" wheel Cython "numpy<2" extension_helpers configobj pyyaml`, REPO_DIR, 300_000)
     await runOrThrow(
       sbx,
-      'python3 -m pip install -U pip wheel && python3 -m pip install "setuptools<70" && printf "setuptools<70\\nwheel\\n" > /tmp/pip-constraints.txt',
-      REPO_DIR,
-      300_000
-    )
-    await runOrThrow(
-      sbx,
-      'PIP_CONSTRAINT=/tmp/pip-constraints.txt python3 -m pip install -e ".[test]" || PIP_CONSTRAINT=/tmp/pip-constraints.txt python3 -m pip install -e ".[tests]" || PIP_CONSTRAINT=/tmp/pip-constraints.txt python3 -m pip install -e .',
+      `${PIP} --no-build-isolation ".[test]" || ${PIP} --no-build-isolation ".[tests]" || ${PIP} --no-build-isolation .`,
       REPO_DIR,
       900_000
     )
