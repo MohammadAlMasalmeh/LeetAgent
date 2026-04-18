@@ -1,24 +1,24 @@
 @import 'tailwindcss';
 
 :root {
-  /* LeetCode-adjacent dark palette */
-  --lc-page: #0d0d0d;
-  --lc-surface: #161616;
-  --lc-elevated: #1c1c1c;
-  --lc-nav: #282828;
-  --lc-border: #3c3c3c;
-  --lc-border-subtle: #2a2a2a;
-  --lc-text: #eeeeee;
-  --lc-text-secondary: #b8b8b8;
-  --lc-text-muted: #8a8a8a;
+  /* Dark, Linear/Cursor-adjacent palette with a warm LeetCode accent */
+  --lc-page: #0a0a0b;
+  --lc-surface: #111113;
+  --lc-elevated: #17171a;
+  --lc-nav: #0d0d0f;
+  --lc-border: #2a2a2f;
+  --lc-border-subtle: #1d1d21;
+  --lc-text: #f2f2f3;
+  --lc-text-secondary: #b4b4b8;
+  --lc-text-muted: #7a7a82;
   --lc-brand: #ffa116;
   --lc-brand-dim: #e69100;
   --lc-focus: rgba(255, 161, 22, 0.35);
   --lc-easy: #00b8a3;
   --lc-medium: #ffc01e;
   --lc-hard: #ff375f;
-  --lc-code-bg: #131313;
-  --lc-row-hover: #242424;
+  --lc-code-bg: #0f0f11;
+  --lc-row-hover: #1a1a1d;
   --lc-success: #2cbb5d;
   --lc-danger: #ef4743;
   /* Legacy aliases used in some classes */
@@ -28,6 +28,8 @@
   --accent: var(--lc-brand);
   --card: var(--lc-elevated);
   --border: var(--lc-border);
+  /* Typography tokens */
+  --font-mono: ui-monospace, SFMono-Regular, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
 }
 
 html {
@@ -35,14 +37,26 @@ html {
 }
 
 body {
-  background: var(--lc-page);
+  background:
+    radial-gradient(1200px 600px at 50% -200px, rgba(255, 161, 22, 0.06), transparent 60%),
+    radial-gradient(800px 400px at 100% 0%, rgba(80, 120, 255, 0.04), transparent 60%),
+    var(--lc-page);
   color: var(--lc-text);
-  font-feature-settings: 'tnum' 1, 'lnum' 1;
+  font-feature-settings: 'tnum' 1, 'lnum' 1, 'ss01' 1, 'cv11' 1;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 ::selection {
   background: rgba(255, 161, 22, 0.25);
   color: var(--lc-text);
+}
+
+/* Focus ring */
+:where(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--lc-focus);
+  outline-offset: 2px;
+  border-radius: 6px;
 }
 
 /* Native controls */
@@ -54,24 +68,28 @@ textarea {
 
 .lc-table-wrap {
   border: 1px solid var(--lc-border-subtle);
-  border-radius: 4px;
+  border-radius: 10px;
   overflow: hidden;
   background: var(--lc-surface);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.02) inset;
 }
 
 .lc-table {
   width: 100%;
   border-collapse: collapse;
   font-size: 13px;
-  line-height: 1.45;
+  line-height: 1.5;
 }
 
 .lc-table thead th {
   background: var(--lc-nav);
   color: var(--lc-text-muted);
   font-weight: 500;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   text-align: left;
-  padding: 10px 16px;
+  padding: 11px 18px;
   border-bottom: 1px solid var(--lc-border-subtle);
   white-space: nowrap;
 }
@@ -81,12 +99,16 @@ textarea {
   transition: background-color 0.12s ease;
 }
 
+.lc-table tbody tr:first-child {
+  border-top: 0;
+}
+
 .lc-table tbody tr:hover {
   background: var(--lc-row-hover);
 }
 
 .lc-table tbody td {
-  padding: 12px 16px;
+  padding: 13px 18px;
   vertical-align: middle;
 }
 
@@ -94,6 +116,7 @@ textarea {
   color: var(--lc-text);
   font-weight: 500;
   text-decoration: none;
+  transition: color 0.12s ease;
 }
 
 .lc-prose-link:hover {
@@ -105,20 +128,30 @@ textarea {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  border-radius: 4px;
+  border-radius: 8px;
   background: var(--lc-brand);
-  color: #1a1a1a;
+  color: #1a1208;
   font-weight: 600;
   font-size: 14px;
-  padding: 10px 20px;
-  border: none;
+  padding: 10px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.18) inset,
+    0 1px 2px rgba(0, 0, 0, 0.4);
   cursor: pointer;
-  transition: background 0.15s ease, filter 0.15s ease;
+  transition: background 0.15s ease, transform 0.08s ease, filter 0.15s ease, box-shadow 0.15s ease;
 }
 
 .lc-btn-primary:hover:not(:disabled) {
   background: var(--lc-brand-dim);
   filter: brightness(1.05);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.18) inset,
+    0 4px 14px rgba(255, 161, 22, 0.25);
+}
+
+.lc-btn-primary:active:not(:disabled) {
+  transform: translateY(1px);
 }
 
 .lc-btn-primary:disabled {
@@ -130,15 +163,16 @@ textarea {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 4px;
+  gap: 8px;
+  border-radius: 8px;
   border: 1px solid var(--lc-border);
-  background: transparent;
+  background: var(--lc-surface);
   color: var(--lc-text);
-  font-weight: 600;
+  font-weight: 500;
   font-size: 14px;
-  padding: 10px 20px;
+  padding: 10px 18px;
   cursor: pointer;
-  transition: background 0.12s ease, border-color 0.12s ease;
+  transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
 }
 
 .lc-btn-secondary:hover:not(:disabled) {
@@ -153,16 +187,61 @@ textarea {
 
 .lc-panel {
   border: 1px solid var(--lc-border-subtle);
-  border-radius: 4px;
+  border-radius: 10px;
   background: var(--lc-surface);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.lc-panel-hover:hover {
+  border-color: var(--lc-border);
+  background: var(--lc-elevated);
 }
 
 .lc-code-block {
-  font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: 12px;
-  line-height: 1.55;
+  line-height: 1.6;
   background: var(--lc-code-bg);
   border: 1px solid var(--lc-border-subtle);
-  border-radius: 4px;
+  border-radius: 8px;
   color: var(--lc-text-secondary);
+}
+
+.lc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  font-size: 11px;
+  font-weight: 500;
+  border-radius: 999px;
+  border: 1px solid var(--lc-border-subtle);
+  background: var(--lc-code-bg);
+  color: var(--lc-text-secondary);
+  font-family: var(--font-mono);
+  line-height: 1.4;
+}
+
+.lc-kbd {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--lc-text-secondary);
+  background: var(--lc-code-bg);
+  border: 1px solid var(--lc-border);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+}
+
+/* Subtle grid backdrop for hero sections */
+.lc-hero-grid {
+  background-image:
+    linear-gradient(var(--lc-border-subtle) 1px, transparent 1px),
+    linear-gradient(90deg, var(--lc-border-subtle) 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-position: -1px -1px;
+  mask-image: radial-gradient(ellipse at top, black 30%, transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse at top, black 30%, transparent 75%);
 }
