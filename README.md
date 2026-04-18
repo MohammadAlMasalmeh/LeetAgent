@@ -1,6 +1,6 @@
 # LeetAgent (AgentPrep)
 
-LeetCode-style prep for **agentic coding interviews**: broken repo in a timed cloud sandbox, you bring your own AI agent over SSH, and **pytest** is the grader.
+LeetCode-style prep for **agentic coding interviews**: broken repo in a timed cloud sandbox, solve it in a **browser-hosted IDE** (Monaco editor + file tree + terminal + built-in Claude agent chat), and **pytest** is the grader. No SSH, no external tools — everything runs in one page.
 
 ## Stack
 
@@ -62,10 +62,13 @@ LeetCode-style prep for **agentic coding interviews**: broken repo in a timed cl
 ## E2B & grading
 
 - Set `E2B_API_KEY` in `.env.local`.
-- **`base`** (default): clone + grading work; **SSH over websocat returns 502** (no listener on port 8081).
-- **SSH + editable installs + pytest:** from the repo root run `npm run e2b:template` once (builds the `agentprep-sandbox` image: OpenSSH, websocat, Python 3, pip, compilers, common `-dev` libs). Then set `E2B_SANDBOX_TEMPLATE=agentprep-sandbox`, restart `npm run dev`, and start a **new** session. See also [E2B SSH access](https://e2b.dev/docs/sandbox/ssh-access).
+- From the repo root run `npm run e2b:template` once (builds the `agentprep-sandbox` image: Python 3, pip, compilers, common `-dev` libs). Then set `E2B_SANDBOX_TEMPLATE=agentprep-sandbox` in `.env.local`.
 
 **Grading:** submit applies `test_patch_diff` with `git apply`, then `python3 -m pytest <test_patch> …`. The diff is not applied during the session.
+
+## Agent chat
+
+The in-browser chat is powered by the Anthropic SDK. Set `ANTHROPIC_API_KEY` in `.env.local` (the key stays server-side). This is open-source — self-host and bring your own key.
 
 ## API
 
@@ -74,6 +77,11 @@ LeetCode-style prep for **agentic coding interviews**: broken repo in a timed cl
 | POST | `/api/sessions/start` | Start sandbox session |
 | POST | `/api/sessions/submit` | Grade and tear down sandbox |
 | GET | `/api/sessions/[id]/status` | Session status |
+| POST | `/api/sandbox/files/tree` | List files in the session sandbox |
+| POST | `/api/sandbox/files/read` | Read a file from the sandbox |
+| POST | `/api/sandbox/files/write` | Write a file in the sandbox |
+| POST | `/api/sandbox/exec` | Stream stdout/stderr from a command in the sandbox |
+| POST | `/api/agent/chat` | Stream an Anthropic tool-use agent wired to the sandbox |
 | POST | `/api/problems/ingest` | Upsert curated problems (admin secret) |
 
 ## Optional: `supabase/config.toml`

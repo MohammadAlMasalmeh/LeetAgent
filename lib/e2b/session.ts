@@ -40,6 +40,18 @@ export type ProvisionResult = {
  * so grading-only tests stay out of the workspace until submit.
  */
 export async function provisionProblemSandbox(problem: ProblemRow): Promise<ProvisionResult> {
+  // Fast path: problem has a pre-built snapshot — boot from it (~2s) instead of
+  // re-cloning and reinstalling deps. Built by scripts/prebuild-problem-sandboxes.mjs.
+  if (problem.e2b_snapshot_id) {
+    const sbx = await Sandbox.create(problem.e2b_snapshot_id, {
+      ...e2bOpts(),
+      timeoutMs: SESSION_MS,
+    })
+    return { sandboxId: sbx.sandboxId, sshConnection: buildSshCommand(sbx.sandboxId) }
+  }
+
+  // Cold path: no snapshot yet. Do a full provision so the UI still works for
+  // problems that haven't been prebuilt.
   const template = sandboxTemplate()
   const sbx = await Sandbox.create(template, {
     ...e2bOpts(),
@@ -50,22 +62,71 @@ export async function provisionProblemSandbox(problem: ProblemRow): Promise<Prov
   const sshConnection = buildSshCommand(sandboxId)
 
   try {
-    const cloneUrl = `https://github.com/${problem.repo_name}.git`
-    await runOrThrow(sbx, `git clone ${cloneUrl} ${REPO_DIR}`, undefined, 600_000)
-    await runOrThrow(sbx, `git checkout ${problem.base_commit}`, REPO_DIR, 120_000)
-    await runOrThrow(sbx, 'python3 -m pip install -U pip setuptools wheel', REPO_DIR, 300_000)
-    await runOrThrow(
-      sbx,
-      'python3 -m pip install -e ".[test]" || python3 -m pip install -e ".[tests]" || python3 -m pip install -e .',
-      REPO_DIR,
-      600_000
-    )
+    await coldProvision(sbx, problem)
   } catch (e) {
     await Sandbox.kill(sandboxId, e2bOpts()).catch(() => {})
     throw e
   }
 
   return { sandboxId, sshConnection }
+}
+
+/**
+ * Inner provisioning steps shared by the cold path above and by the
+ * prebuild script (scripts/prebuild-problem-sandboxes.mjs), which runs these
+ * once per problem and then calls Sandbox.createSnapshot().
+ */
+export async function coldProvision(
+  sbx: Sandbox,
+  problem: Pick<ProblemRow, 'repo_name' | 'base_commit'>
+): Promise<void> {
+  const cloneUrl = `https://github.com/${problem.repo_name}.git`
+  await runOrThrow(sbx, `git clone ${cloneUrl} ${REPO_DIR}`, undefined, 600_000)
+  await runOrThrow(sbx, `git checkout ${problem.base_commit}`, REPO_DIR, 120_000)
+
+  // ── Python environment setup ─────────────────────────────────────────────
+  // SWE-bench repos have several well-known build failure modes on modern hosts:
+  //
+  // 1. PEP 668 (Debian): system pip refuses installs → use a venv.
+  // 2. longintrepr.h removed in Python 3.12: old Cython-generated C fails to
+  //    compile. E2B base ships 3.12, so we install Python 3.10 via uv.
+  // 3. setuptools.dep_util removed in setuptools ≥ 60: old repos (astropy etc.)
+  //    import it at build time. uv build isolation downloads latest setuptools
+  //    which lacks it. Fix: pin setuptools<60 + --no-build-isolation.
+  // 4. --no-build-isolation means build-time deps must be pre-installed:
+  //    Cython (for .pyx compilation), numpy (C headers for extensions).
+  // 5. numpy 2.0 (Jun 2024) broke old C API. All SWE-bench repos predate it
+  //    so we pin numpy<2 to guarantee ABI compatibility.
+  const UV = '/home/user/.local/bin/uv'
+  const VENV = '/home/user/venv'
+  const PIP = `${UV} pip install --python ${VENV}/bin/python`
+
+  await runOrThrow(sbx, 'curl -LsSf https://astral.sh/uv/install.sh | sh', undefined, 120_000)
+  await runOrThrow(sbx, `${UV} python install 3.10`, undefined, 300_000)
+  await runOrThrow(sbx, `${UV} venv ${VENV} --python 3.10`, REPO_DIR, 60_000)
+
+  // Pre-install pinned build-time deps into the venv before project install.
+  // extension_helpers: used by astropy/specutils setup.py at build time.
+  // Cython: .pyx compilation. numpy<2: old C API. setuptools<60: keeps dep_util.
+  // configobj, pyyaml: used by astropy setup.py for config parsing.
+  await runOrThrow(
+    sbx,
+    `${PIP} "setuptools<60" wheel Cython "numpy<2" extension_helpers configobj pyyaml`,
+    REPO_DIR,
+    300_000,
+  )
+
+  // Regular (non-editable) install so we use build_wheel, not build_editable.
+  // build_editable requires setuptools>=64 but dep_util was removed in
+  // setuptools>=68, leaving no valid range for editable+dep_util together.
+  // Non-editable install avoids this entirely; pytest still finds tests because
+  // we run it from REPO_DIR and the package is installed into the venv.
+  await runOrThrow(
+    sbx,
+    `${PIP} --no-build-isolation ".[test]" || ${PIP} --no-build-isolation ".[tests]" || ${PIP} --no-build-isolation .`,
+    REPO_DIR,
+    900_000,
+  )
 }
 
 export type GradeOutcome = {
@@ -110,7 +171,7 @@ export async function gradeInSandbox(
 
   const targets = problem.test_patch.trim()
   const pytestCmd =
-    `python3 -m pytest ${targets} --tb=short -q --disable-warnings --maxfail=50`
+    `/home/user/venv/bin/python -m pytest ${targets} --tb=short -q --disable-warnings --maxfail=50`
   return runAllowFail(sbx, pytestCmd, REPO_DIR, 600_000)
 }
 
