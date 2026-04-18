@@ -13,16 +13,22 @@
     "db:push": "supabase db push --linked",
     "db:types": "supabase gen types typescript --linked > lib/database.types.ts",
     "data:leaderboard": "node scripts/build-instance-resolve-counts.mjs --max=200",
-    "e2b:template": "node scripts/build-agentprep-sandbox.mjs"
+    "e2b:template": "node scripts/build-agentprep-sandbox.mjs",
+    "data:rewrite-descriptions": "node scripts/rewrite-descriptions.mjs",
+    "data:prebuild-sandboxes": "node scripts/prebuild-problem-sandboxes.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.88.0",
+    "@monaco-editor/react": "^4.7.0",
     "@supabase/ssr": "^0.10.2",
     "@supabase/supabase-js": "^2.103.0",
     "e2b": "^2.19.0",
+    "monaco-editor": "^0.55.1",
     "next": "^15.5.15",
     "react": "^19.2.5",
-    "react-dom": "^19.2.5"
+    "react-dom": "^19.2.5",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.5",

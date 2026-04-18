@@ -40,6 +40,18 @@ export type ProvisionResult = {
  * so grading-only tests stay out of the workspace until submit.
  */
 export async function provisionProblemSandbox(problem: ProblemRow): Promise<ProvisionResult> {
+  // Fast path: problem has a pre-built snapshot — boot from it (~2s) instead of
+  // re-cloning and reinstalling deps. Built by scripts/prebuild-problem-sandboxes.mjs.
+  if (problem.e2b_snapshot_id) {
+    const sbx = await Sandbox.create(problem.e2b_snapshot_id, {
+      ...e2bOpts(),
+      timeoutMs: SESSION_MS,
+    })
+    return { sandboxId: sbx.sandboxId, sshConnection: buildSshCommand(sbx.sandboxId) }
+  }
+
+  // Cold path: no snapshot yet. Do a full provision so the UI still works for
+  // problems that haven't been prebuilt.
   const template = sandboxTemplate()
   const sbx = await Sandbox.create(template, {
     ...e2bOpts(),
@@ -50,22 +62,43 @@ export async function provisionProblemSandbox(problem: ProblemRow): Promise<Prov
   const sshConnection = buildSshCommand(sandboxId)
 
   try {
-    const cloneUrl = `https://github.com/${problem.repo_name}.git`
-    await runOrThrow(sbx, `git clone ${cloneUrl} ${REPO_DIR}`, undefined, 600_000)
-    await runOrThrow(sbx, `git checkout ${problem.base_commit}`, REPO_DIR, 120_000)
-    await runOrThrow(sbx, 'python3 -m pip install -U pip setuptools wheel', REPO_DIR, 300_000)
-    await runOrThrow(
-      sbx,
-      'python3 -m pip install -e ".[test]" || python3 -m pip install -e ".[tests]" || python3 -m pip install -e .',
-      REPO_DIR,
-      600_000
-    )
+    await coldProvision(sbx, problem)
   } catch (e) {
     await Sandbox.kill(sandboxId, e2bOpts()).catch(() => {})
     throw e
   }
 
   return { sandboxId, sshConnection }
+}
+
+/**
+ * Inner provisioning steps shared by the cold path above and by the
+ * prebuild script (scripts/prebuild-problem-sandboxes.mjs), which runs these
+ * once per problem and then calls Sandbox.createSnapshot().
+ */
+export async function coldProvision(
+  sbx: Sandbox,
+  problem: Pick<ProblemRow, 'repo_name' | 'base_commit'>
+): Promise<void> {
+  const cloneUrl = `https://github.com/${problem.repo_name}.git`
+  await runOrThrow(sbx, `git clone ${cloneUrl} ${REPO_DIR}`, undefined, 600_000)
+  await runOrThrow(sbx, `git checkout ${problem.base_commit}`, REPO_DIR, 120_000)
+  // Pin setuptools<70 in BOTH the outer env and pip's build-isolation env via
+  // PIP_CONSTRAINT. Without the constraint file, `pip install -e` spawns a fresh
+  // build env with latest setuptools, which removed setuptools.dep_util and
+  // breaks older astropy/numpy/scipy setup_package.py files.
+  await runOrThrow(
+    sbx,
+    'python3 -m pip install -U pip wheel && python3 -m pip install "setuptools<70" && printf "setuptools<70\\nwheel\\n" > /tmp/pip-constraints.txt',
+    REPO_DIR,
+    300_000
+  )
+  await runOrThrow(
+    sbx,
+    'PIP_CONSTRAINT=/tmp/pip-constraints.txt python3 -m pip install -e ".[test]" || PIP_CONSTRAINT=/tmp/pip-constraints.txt python3 -m pip install -e ".[tests]" || PIP_CONSTRAINT=/tmp/pip-constraints.txt python3 -m pip install -e .',
+    REPO_DIR,
+    900_000
+  )
 }
 
 export type GradeOutcome = {

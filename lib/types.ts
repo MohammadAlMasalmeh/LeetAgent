@@ -10,6 +10,7 @@ export type ProblemRow = {
   base_commit: string
   test_patch: string
   test_patch_diff: string | null
+  e2b_snapshot_id: string | null
   hints: string[]
   tags: string[]
   source: string
